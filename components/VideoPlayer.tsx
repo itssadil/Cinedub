@@ -916,7 +916,7 @@ export default function VideoPlayer({
             />
           </div>
 
-          <span className="ml-1 text-xs text-white/85 tabular-nums sm:text-sm">
+          <span className="ml-1 text-xs whitespace-nowrap text-white/85 tabular-nums sm:text-sm">
             {formatTime(current)} <span className="text-white/40">/</span> {formatTime(duration)}
           </span>
 
