@@ -44,27 +44,42 @@ function buildQuery(): string {
 out body;`;
 }
 
+const ATTEMPTS = 5;
+
 async function fetchOverpass(): Promise<OsmResponse> {
   const query = buildQuery();
   let lastErr: unknown;
   for (const url of ENDPOINTS) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       try {
-        console.log(`→ Overpass ${url} (attempt ${attempt})`);
+        console.log(`→ Overpass ${url} (attempt ${attempt}/${ATTEMPTS})`);
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'uk-driving-sim-map-pipeline/0.1' },
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+            'User-Agent': 'uk-driving-sim-map-pipeline/0.1',
+          },
           body: `data=${encodeURIComponent(query)}`,
-          signal: AbortSignal.timeout(60_000),
+          signal: AbortSignal.timeout(120_000),
         });
+        const text = await res.text();
         if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-        const json = (await res.json()) as OsmResponse;
+        if (!text.trimStart().startsWith('{')) {
+          const msg = text.replace(/<[^>]*>/g, ' ').match(/Error:[^\n]*/)?.[0] ?? 'non-JSON response';
+          throw new Error(msg.trim().slice(0, 160));
+        }
+        const json = JSON.parse(text) as OsmResponse;
         if (!Array.isArray(json.elements) || json.elements.length === 0) throw new Error('empty response');
         return json;
       } catch (err) {
         lastErr = err;
-        console.warn(`  ✗ ${(err as Error).message}`);
-        await new Promise((r) => setTimeout(r, 2000 * attempt));
+        const cause = (err as { cause?: { code?: string } }).cause?.code;
+        console.warn(`  ✗ ${(err as Error).message}${cause ? ` (${cause})` : ''}`);
+        if (attempt < ATTEMPTS) {
+          const wait = 4000 * 2 ** (attempt - 1); // exponential backoff for busy servers (HTTP 429)
+          await new Promise((r) => setTimeout(r, wait));
+        }
       }
     }
   }

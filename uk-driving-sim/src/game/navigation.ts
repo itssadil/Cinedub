@@ -73,7 +73,7 @@ export class Navigator {
         let exits = 0;
         for (let j = i + 1; j < p.length - 1; j++) {
           const e = this.adj.get(p[j])?.find((ed) => ed.to === p[j + 1]);
-          if (this.net.isJunction(p[j])) exits++;
+          if (this.adj.get(p[j])?.some((ed) => !ed.roundabout)) exits++; // only count exits, not entries
           if (!e?.roundabout) break;
         }
         return { text: `At the roundabout, take the ${ordinal(Math.max(1, exits))} exit`, distance: travelled };

@@ -12,18 +12,20 @@ export function poseOnRoad(net: RoadNetwork, x: number, z: number, hx = 0, hz = 
   return { x: hit.px + dz * lane, z: hit.pz - dx * lane, yaw: Math.atan2(-dx, -dz) };
 }
 
+const MAIN = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'trunk']);
+
 /** Initial spawn: mid-block on a two-way road near the map centre (away from junctions). */
 export function initialSpawn(net: RoadNetwork): { x: number; z: number; yaw: number } {
   let best: { x: number; z: number } | null = null;
   let bestD = Infinity;
   for (const r of net.roads) {
-    if (r.oneway || r.roundabout) continue;
+    if (r.oneway || r.roundabout || !MAIN.has(r.highway) || r.width < 5) continue;
     for (let i = 0; i < r.points.length - 1; i++) {
       if (net.isJunction(r.nodes[i]) || net.isJunction(r.nodes[i + 1])) continue;
       const [a, b] = [r.points[i], r.points[i + 1]];
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 8) continue;
       const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
-      const d = Math.hypot(x, z) - r.width * 4;
+      const d = Math.hypot(x, z) - (r.name ? 40 : 0) - (r.highway === 'residential' ? 0 : 30);
       if (d < bestD) { bestD = d; best = { x, z }; }
     }
   }
