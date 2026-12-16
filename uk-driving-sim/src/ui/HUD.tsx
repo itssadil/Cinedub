@@ -5,6 +5,7 @@ import { useGameStore } from '../store/useGameStore';
 import { FaultPanel } from './FaultPanel';
 import { Gauges } from './Gauges';
 import { RoadInfo } from './RoadInfo';
+import { isTouchDevice, TouchControls } from './TouchControls';
 import { TuningDrawer } from './TuningDrawer';
 import { useRafLoop } from './useRafLoop';
 import './hud.css';
@@ -68,15 +69,15 @@ export function HUD() {
   const setMode = useGameStore((s) => s.setMode);
   const toggleWeather = useGameStore((s) => s.toggleWeather);
   const mapSource = useGameStore((s) => s.mapSource);
-  const [help, setHelp] = useState(true);
+  const [help, setHelp] = useState(!isTouchDevice());
 
   return (
     <div className="hud">
       <div className="topbar">
-        <Toggle value={mode} options={[['learner', 'L  Learner'], ['pro', 'Pro']]} onChange={(m) => { if (m !== mode) pushAction('toggleMode'); else setMode(m); }} />
-        <Toggle value={weather} options={[['clear', '☀ Clear'], ['rain', '🌧 Rain / Fog']]} onChange={(w) => { if (w !== weather) toggleWeather(); }} />
-        <button className="chip" onClick={(e) => { pushAction('camera'); e.currentTarget.blur(); }}>🎥 Camera</button>
-        <button className="chip" onClick={(e) => { setHelp(!help); e.currentTarget.blur(); }}>? Controls</button>
+        <Toggle value={mode} options={[['learner', 'Learner'], ['pro', 'Pro']]} onChange={(m) => { if (m !== mode) pushAction('toggleMode'); else setMode(m); }} />
+        <Toggle value={weather} options={[['clear', '☀'], ['rain', '🌧']]} onChange={(w) => { if (w !== weather) toggleWeather(); }} />
+        <button className="chip" onClick={(e) => { pushAction('camera'); e.currentTarget.blur(); }}>🎥<span className="label"> Camera</span></button>
+        <button className="chip" onClick={(e) => { setHelp(!help); e.currentTarget.blur(); }}>?<span className="label"> Controls</span></button>
         <span className="map-src">{mapSource}</span>
       </div>
       {help && (
@@ -92,6 +93,7 @@ export function HUD() {
         {mode === 'pro' && <Pedals />}
         <Gauges />
       </div>
+      {isTouchDevice() && <TouchControls />}
       <Toast />
     </div>
   );

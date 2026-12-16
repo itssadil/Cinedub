@@ -86,3 +86,55 @@ button:hover { background: rgba(255,255,255,0.16); }
 
 .loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #cfd8e3; }
 .loading.error { color: #ff7b7b; padding: 20px; text-align: center; }
+
+/* ---------- Touch controls (phones / tablets) ---------- */
+html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.touch { position: absolute; inset: auto 0 0 0; height: 0; }
+.touch-btn { pointer-events: auto; touch-action: none; border-radius: 14px; background: rgba(14,18,24,0.55); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+.touch-btn:active { background: rgba(47,111,214,0.75); }
+.touch-steer { position: absolute; left: max(10px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; }
+.touch-btn.steer { width: 72px; height: 72px; font-size: 26px; }
+.touch-pedals { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: flex-end; }
+.touch-btn.pedal-btn { width: 66px; font-size: 12px; letter-spacing: 0.5px; }
+.touch-btn.brake { height: 80px; background: rgba(160,30,30,0.55); }
+.touch-btn.gas { height: 104px; background: rgba(30,130,70,0.55); }
+.touch-extras { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: 128px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 170px; }
+.touch-btn.small { padding: 8px 10px; font-size: 12px; min-width: 76px; }
+.touch-btn.clutch { background: rgba(40,100,200,0.55); }
+
+/* ---------- Compact HUD for narrow screens ---------- */
+@media (max-width: 760px) {
+  .topbar { top: max(8px, env(safe-area-inset-top)); gap: 5px; }
+  .topbar .label, .map-src { display: none; }
+  .seg button { padding: 5px 9px; font-size: 12px; }
+  .chip { padding: 5px 9px; }
+  .road-info { top: 52px; left: 8px; gap: 6px; }
+  .roundel { width: 44px; height: 44px; border-width: 5px; }
+  .roundel span { font-size: 17px; }
+  .road-name { font-size: 11px; padding: 2px 6px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .speed-banner { top: 102px; left: 8px; font-size: 12px; padding: 5px 9px; }
+  .nav { top: 140px; left: 8px; min-width: 0; max-width: 54vw; padding: 6px 9px; gap: 7px; }
+  .nav-arrow { font-size: 24px; width: 28px; height: 28px; }
+  .nav-text { font-size: 11px; }
+  .nav-text strong { font-size: 12px; }
+  .faults { top: 52px; right: 8px; width: 150px; padding: 6px 8px; }
+  .faults-head .title { display: none; }
+  .faults-head { justify-content: center; }
+  .fault-row { margin: 4px 0; }
+  .fault-row b { font-size: 16px; }
+  .fault-row small { font-size: 9px; }
+  .fault-actions button { font-size: 10px; padding: 3px 4px; }
+  .tuning { top: 176px; right: 8px; width: 150px; }
+  .tuning.open { width: 220px; }
+  .tuning-toggle { font-size: 11px; }
+  .help { top: 52px; width: calc(100vw - 20px); max-height: 60vh; overflow: auto; font-size: 11px; }
+  .bottom { left: 8px; right: auto; bottom: calc(100px + env(safe-area-inset-bottom)); gap: 4px; }
+  .pedals { display: none !important; }
+  .gauges { padding: 2px; gap: 0; }
+  .gauge { width: 84px; height: 84px; }
+  .digital { bottom: 14px; }
+  .digital span { font-size: 15px; }
+  .digital small { display: none; }
+  .stalled { font-size: 8px; }
+  .toast { bottom: auto; top: 250px; font-size: 12px; max-width: 90vw; text-align: center; }
+}
