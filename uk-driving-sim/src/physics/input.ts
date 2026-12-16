@@ -42,6 +42,11 @@ export function attachInput(): () => void {
   };
 }
 
+/** On-screen touch controls press "virtual keys" so they share the keyboard's pedal/steering ramps. */
+export function setVirtualKey(code: string, down: boolean): void {
+  if (down) keys.add(code); else keys.delete(code);
+}
+
 export function pushAction(a: Action): void {
   actions.push(a);
 }

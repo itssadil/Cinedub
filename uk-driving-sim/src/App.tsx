@@ -30,6 +30,16 @@ export function App() {
     return () => { cancelled = true; };
   }, []);
 
+  if (typeof WebAssembly === 'undefined') {
+    return (
+      <div className="loading error">
+        This simulator needs WebAssembly for its physics engine, but this browser has it turned off.
+        <br />
+        Use a current desktop or mobile browser. On iPhone/iPad, Lockdown Mode disables WebAssembly:
+        exclude this site under Settings → Privacy &amp; Security → Lockdown Mode → Configure Web Browsing.
+      </div>
+    );
+  }
   if (error) return <div className="loading error">Failed to start: {error}</div>;
   if (!data) return <div className="loading">Loading Bristol…</div>;
 
